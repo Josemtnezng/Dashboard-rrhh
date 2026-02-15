@@ -4,6 +4,7 @@ import AuthLayout from '../layouts/AuthLayout.vue'
 import AppLayout from '../layouts/AppLayout.vue'
 
 import RouteViewComponent from '../layouts/RouterBypass.vue'
+import { useAuthStore } from '../stores/auth'
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -15,6 +16,7 @@ const routes: Array<RouteRecordRaw> = [
     path: '/',
     component: AppLayout,
     redirect: { name: 'dashboard' },
+    meta: { requiresAuth: true },
     children: [
       {
         name: 'dashboard',
@@ -35,6 +37,12 @@ const routes: Array<RouteRecordRaw> = [
         name: 'users',
         path: 'users',
         component: () => import('../pages/users/UsersPage.vue'),
+      },
+      {
+        name: 'employees',
+        path: 'employees',
+        component: () => import('../pages/employees/EmployeesPage.vue'),
+        meta: { roles: ['admin'] },
       },
       {
         name: 'projects',
@@ -67,6 +75,28 @@ const routes: Array<RouteRecordRaw> = [
         name: 'faq',
         path: '/faq',
         component: () => import('../pages/faq/FaqPage.vue'),
+      },
+      {
+        name: 'timesheets',
+        path: 'timesheets',
+        component: () => import('../pages/timesheets/TimesheetsPage.vue'),
+      },
+      {
+        name: 'timesheets-admin',
+        path: 'timesheets-admin',
+        component: () => import('../pages/timesheets/TimesheetsAdminPage.vue'),
+        meta: { roles: ['admin'] },
+      },
+      {
+        name: 'messages',
+        path: 'messages',
+        component: () => import('../pages/messages/MessagesPage.vue'),
+      },
+      {
+        name: 'messages-admin',
+        path: 'messages-admin',
+        component: () => import('../pages/messages/MessagesAdminPage.vue'),
+        meta: { roles: ['admin'] },
       },
     ],
   },
@@ -121,6 +151,25 @@ const router = createRouter({
     }
   },
   routes,
+})
+
+router.beforeEach((to, from, next) => {
+  // guard routes that require auth and optional role checks
+  const auth = useAuthStore()
+
+  const requiresAuth = to.matched.some((r) => r.meta && (r.meta as any).requiresAuth)
+  if (requiresAuth && !auth.isAuthenticated) {
+    return next({ name: 'login' })
+  }
+
+  const routeRoles = to.meta && (to.meta as any).roles
+  if (routeRoles && routeRoles.length > 0 && auth.role) {
+    if (!routeRoles.includes(auth.role)) {
+      return next({ name: 'dashboard' })
+    }
+  }
+
+  return next()
 })
 
 export default router

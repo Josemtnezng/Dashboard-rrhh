@@ -18,8 +18,8 @@
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "e2e": "yarn workspace e2e test",
-    "e2e:update-snapshots": "yarn workspace e2e update"
+    "e2e": "npm --workspace=e2e run test",
+    "e2e:update-snapshots": "npm --workspace=e2e run update"
   },
   "lint-staged": {
     "./src/**/*.{ts,js,vue}": [
@@ -79,6 +79,5 @@
     "vite": "^5.4.9",
     "vue-eslint-parser": "^9.3.2",
     "vue-tsc": "^2.1.6"
-  },
-  "packageManager": "yarn@4.9.2"
+  }
 }

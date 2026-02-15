@@ -83,6 +83,20 @@ export default {
       },
     },
     {
+      name: 'timesheets',
+      displayName: 'menu.timesheets',
+      meta: {
+        icon: 'schedule',
+      },
+    },
+    {
+      name: 'messages',
+      displayName: 'menu.messages',
+      meta: {
+        icon: 'mail',
+      },
+    },
+    {
       name: '404',
       displayName: 'menu.404',
       meta: {

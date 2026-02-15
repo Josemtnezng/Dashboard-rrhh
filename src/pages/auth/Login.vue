@@ -60,10 +60,18 @@ const formData = reactive({
   keepLoggedIn: false,
 })
 
+import { useAuthStore } from '../../stores/auth'
+
+const auth = useAuthStore()
+
 const submit = () => {
-  if (validate()) {
-    init({ message: "You've successfully logged in", color: 'success' })
+  if (!validate()) return
+  const ok = auth.login(formData.email, formData.password)
+  if (ok) {
+    init({ message: 'Has iniciado sesión', color: 'success' })
     push({ name: 'dashboard' })
+  } else {
+    init({ message: 'Credenciales inválidas', color: 'danger' })
   }
 }
 </script>
